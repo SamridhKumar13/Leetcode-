@@ -1,0 +1,74 @@
+
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+
+        int n = items.length;
+
+        int maxFactor = 0;
+        long minPrice = Long.MAX_VALUE;
+
+        int[] freq = new int[n + 1];
+
+        for (int[] item : items) {
+            int factor = item[0];
+            int price = item[1];
+
+            freq[factor]++;
+            maxFactor = Math.max(maxFactor, factor);
+            minPrice = Math.min(minPrice, price);
+        }
+
+        // Count how many item types have factors
+        // divisible by each factor.
+        int[] total = new int[maxFactor + 1];
+
+        for (int i = 1; i <= maxFactor; i++) {
+            for (int j = i; j <= maxFactor; j += i) {
+                total[i] += freq[j];
+            }
+        }
+
+        // Group bonus purchases by price.
+        TreeMap<Integer, Long> bonus = new TreeMap<>();
+
+        for (int[] item : items) {
+
+            int factor = item[0];
+            int price = item[1];
+
+            int gain = total[factor] - 1;
+
+            // Skip items that are not worth buying for bonus.
+            if (gain <= 0 || price >= 2 * minPrice) {
+                continue;
+            }
+
+            bonus.put(
+                price,
+                bonus.getOrDefault(price, 0L) + gain
+            );
+        }
+
+        long remaining = budget;
+        long answer = 0;
+
+        // Buy cheapest bonus-generating copies first.
+        for (Map.Entry<Integer, Long> entry : bonus.entrySet()) {
+
+            int price = entry.getKey();
+            long available = entry.getValue();
+
+            long take = Math.min(available, remaining / price);
+
+            answer += take * 2;
+            remaining -= take * price;
+        }
+
+        // Spend remaining budget on the cheapest item.
+        answer += remaining / minPrice;
+
+        return (int) answer;
+    }
+}
