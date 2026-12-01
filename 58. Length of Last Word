@@ -1,0 +1,20 @@
+class Solution {
+    public int lengthOfLastWord(String s) {
+        int length = 0;
+
+        for (int i = s.length() - 1; i >= 0; i--) {
+            if (s.charAt(i) != ' ') {
+                // Count characters once we reach the last word
+                length++;
+            } else {
+                // If we hit a space AFTER counting letters, the last word is done
+                if (length > 0) {
+                    break;
+                }
+                // Otherwise, it's a trailing space at the end—keep looping
+            }
+        }
+
+        return length;
+    }
+}
